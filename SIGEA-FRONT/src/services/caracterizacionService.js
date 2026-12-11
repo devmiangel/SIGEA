@@ -85,6 +85,8 @@ export const crearTipoAve = (nombre) => crearCatalogo('/UPs/tiposAves/', { TipoA
 export const crearProductoApicola = (nombre) => crearCatalogo('/UPs/productosApicolas/', { ProductoApicolas: nombre })
 export const crearRaza = (nombre, grupoId) => crearCatalogo('/UPs/razas/', { Raza: nombre, grupoId })
 
+export const crearNivelEducativo = (nombre) => crearCatalogo('/usuarios/tiposNivelesEducativos/', { TipoNivelEducativo: nombre })
+export const crearSisben = (nombre) => crearCatalogo('/usuarios/sisben/', { NivelSisben: nombre })
 export const crearSeguro = (nombre) => crearCatalogo('/predios/seguros/', { NombreSeguro: nombre })
 export const crearVereda = (nombre) => crearCatalogo('/predios/veredas/', { NombreVereda: nombre })
 export const crearSector = (nombre, veredaId) => crearCatalogo('/predios/sectores/', { NombreSector: nombre, Vereda: veredaId })

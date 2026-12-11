@@ -175,7 +175,9 @@ FUNCIONARIOS_PERMISSIONS = [
     'view_contactos',
     'view_tiposdocumentos',
     'view_tiposcontactos',
+    'add_tiposniveleseducativos',
     'view_tiposniveleseducativos',
+    'add_sisben',
     'view_sisben',
     'view_empresas',
 ]

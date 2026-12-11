@@ -206,6 +206,20 @@ class AislamientoDeDatosTests(SeguridadBase):
         self.assertEqual(self.client.get(url).status_code, 403)
 
 
+class CatalogosCaracterizacionTests(SeguridadBase):
+    def test_funcionario_crea_sisben_y_nivel_sin_duplicar(self):
+        self.client.force_authenticate(self.funcionario)
+        for url, campo, valor in (
+            ("/api/usuarios/sisben/", "NivelSisben", "C9"),
+            ("/api/usuarios/tiposNivelesEducativos/", "TipoNivelEducativo", "Posgrado"),
+        ):
+            primero = self.client.post(url, {campo: valor}, format="json")
+            repetido = self.client.post(url, {campo: f"  {valor.lower()} "}, format="json")
+            self.assertEqual(primero.status_code, 201)
+            self.assertEqual(repetido.status_code, 200)
+            self.assertEqual(repetido.data["id"], primero.data["id"])
+
+
 class CreacionSolicitudTests(SeguridadBase):
     """Hallazgo #2: no se pueden crear solicitudes a nombre de otro."""
 

@@ -399,11 +399,26 @@ class TiposContactosViewSet(SigeaModelPermissionMixin, viewsets.ModelViewSet):
     queryset = TiposContactos.objects.all()
     serializer_class = TiposContactosSerializer
 
-class TiposNivelesEducativosViewSet(SigeaModelPermissionMixin, viewsets.ModelViewSet):
+class ReutilizarExistenteMixin:
+    """Al crear, si ya existe un registro con el mismo nombre lo devuelve."""
+
+    campo_nombre = None
+
+    def create(self, request, *args, **kwargs):
+        nombre = str(request.data.get(self.campo_nombre) or '').strip()
+        if nombre:
+            obj = self.queryset.filter(**{f'{self.campo_nombre}__iexact': nombre}).first()
+            if obj is not None:
+                return Response(self.get_serializer(obj).data, status=200)
+        return super().create(request, *args, **kwargs)
+
+class TiposNivelesEducativosViewSet(SigeaModelPermissionMixin, ReutilizarExistenteMixin, viewsets.ModelViewSet):
+    campo_nombre = 'TipoNivelEducativo'
     queryset = TiposNivelesEducativos.objects.all()
     serializer_class = TiposNivelesEducativosSerializer
 
-class SisbenViewSet(SigeaModelPermissionMixin, viewsets.ModelViewSet):
+class SisbenViewSet(SigeaModelPermissionMixin, ReutilizarExistenteMixin, viewsets.ModelViewSet):
+    campo_nombre = 'NivelSisben'
     queryset = Sisben.objects.all()
     serializer_class = SisbenSerializer
 

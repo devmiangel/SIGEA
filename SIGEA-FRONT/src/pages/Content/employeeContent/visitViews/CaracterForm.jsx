@@ -21,7 +21,7 @@ import { escapeHtml } from "../../../../utils/sanitize"
 const SECCIONES = [
     { nombre: 'Productor', componente: SeccionProductor },
     { nombre: 'Predio', componente: SeccionPredio },
-    { nombre: 'UP', componente: SeccionUP },
+    { nombre: 'Unidad productiva', componente: SeccionUP },
     { nombre: 'Agricola', componente: SeccionAgricola },
     { nombre: 'Pecuaria', componente: SeccionPecuaria },
     { nombre: 'Agroindustrial', componente: SeccionAgroindustrial },

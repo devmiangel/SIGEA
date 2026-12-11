@@ -7,6 +7,8 @@ from knox.models import AuthToken
 from django.contrib.auth import authenticate
 from django.db import transaction
 
+from SIGEAsite.permissions import usuario_en_grupo
+
 from ..models import Productores, Administradores, Funcionarios
 from ..throttles import LoginEmailThrottle, LoginIPThrottle, RegisterThrottle
 from ..serializers import (
@@ -51,12 +53,17 @@ def _es_administrador(user):
 
 
 def _resolver_rol(request):
-    """El registro público SIEMPRE crea el rol 'Usuarios'. Solo un administrador
-    autenticado puede crear usuarios con otro rol (formulario de usuarios del admin)."""
+    """El registro público SIEMPRE crea el rol 'Usuarios'. Un administrador puede
+    asignar cualquier rol (formulario de usuarios del admin); un funcionario solo
+    puede crear 'Productores' (botón "Nuevo productor" del módulo de gestión)."""
     rol = request.data.get("rol") or "Usuarios"
-    if rol not in ROLES_VALIDOS or not _es_administrador(request.user):
+    if rol not in ROLES_VALIDOS:
         return "Usuarios"
-    return rol
+    if _es_administrador(request.user):
+        return rol
+    if rol == "Productores" and usuario_en_grupo(request.user, "Funcionarios"):
+        return rol
+    return "Usuarios"
 
 
 @api_view(['POST'])

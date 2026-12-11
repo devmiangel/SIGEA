@@ -111,7 +111,7 @@ Todos `ModelSerializer` (`fields = '__all__'`):
 |---|---|---|
 | `me` | `@api_view(['GET'])` | Devuelve el usuario autenticado (serializado con `UsuarioSerializer`). Requiere token. |
 | `es_productor` | `@api_view(['GET'])` | Indica si el usuario autenticado es productor activo. Requiere token. |
-| `register` | `@api_view(['POST'])` | Registro de usuario: crea `Personas`, contacto (correo), `Usuario` y asigna rol (Administradores/Funcionarios/Productores o grupo `Usuarios`). |
+| `register` | `@api_view(['POST'])` | Registro de usuario: crea `Personas`, contacto (correo), `Usuario` y asigna rol (Administradores/Funcionarios/Productores o grupo `Usuarios`). El registro público crea `Usuarios`; un administrador puede asignar cualquier rol y un funcionario solo `Productores`. |
 | `LoginViewSet` | `ViewSet` | `create` valida credenciales (email/password), autentica y devuelve `user` + `token` de Knox. |
 
 ---
