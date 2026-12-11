@@ -13,7 +13,7 @@ const INICIAL = {
 
 const REQUERIDOS = [
     { nombre: 'TipoUP_Nombre', label: 'Tipo de UP' },
-    { nombre: 'ActividadUP', label: 'Actividad de la UP' },
+    { nombre: 'ActividadUP', label: 'Actividad Principal de la UP' },
     { nombre: 'NumeroEmpleados', label: 'Número de empleados' },
     { nombre: 'RUEA', label: 'RUEA' },
 ]
@@ -62,7 +62,7 @@ const SeccionUP = forwardRef(({ userId, solicitudId }, ref) => {
         <div className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <CampoSelect name="TipoUP_Nombre" label="Tipo de UP" value={form.TipoUP_Nombre} options={tipos} onChange={onChange} />
-                <CampoSelectDinamico name="ActividadUP" label="Actividad de la UP" value={form.ActividadUP} options={actividades.map((a) => a.texto)} onCrear={handleCrearActividad} onChange={onChange} />
+                <CampoSelectDinamico name="ActividadUP" label="Actividad Principal de la UP" value={form.ActividadUP} options={actividades.map((a) => a.texto)} onCrear={handleCrearActividad} onChange={onChange} />
                 <Campo name="RUEA" label="RUEA" value={form.RUEA} onChange={onChange} />
                 <Campo name="NumeroEmpleados" label="Número de empleados" type="number" value={form.NumeroEmpleados} onChange={onChange} />
                 <Campo name="AreaCultivada" label="Área cultivada (ha)" type="number" value={form.AreaCultivada} onChange={onChange} />

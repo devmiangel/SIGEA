@@ -2,6 +2,7 @@ import { useEffect, useState, forwardRef, useCallback, useImperativeHandle } fro
 import { Campo, CampoSelectDinamico } from './fields'
 import {
     getInfoPersonal, saveInfoPersonal, getNivelesEducativos, getSisben,
+    crearNivelEducativo, crearSisben,
 } from '../../../../services/caracterizacionService'
 import { useSeccion } from '../../../../hooks/useSeccion'
 
@@ -48,6 +49,16 @@ const SeccionProductor = forwardRef(({ userId, solicitudId }, ref) => {
 
     const onChange = (name, value) => setForm((f) => ({ ...f, [name]: value }))
 
+    const handleCrearNivel = async (valor) => {
+        const r = await crearNivelEducativo(valor)
+        setNiveles((prev) => [...prev, r.TipoNivelEducativo])
+    }
+
+    const handleCrearSisben = async (valor) => {
+        const r = await crearSisben(valor)
+        setSisbenes((prev) => [...prev, r.NivelSisben])
+    }
+
     const guardar = useCallback(async () => {
         const faltantes = CAMPOS
             .filter((c) => c.requerido && !String(form[c.name] ?? '').trim())
@@ -81,9 +92,9 @@ const SeccionProductor = forwardRef(({ userId, solicitudId }, ref) => {
                     />
                 ))}
                 <CampoSelectDinamico name="NivelEducativo" label="Nivel educativo" value={form.NivelEducativo}
-                    options={niveles} permitirNuevo={false} placeholder="Seleccione..." onChange={onChange} />
+                    options={niveles} onCrear={handleCrearNivel} onChange={onChange} />
                 <CampoSelectDinamico name="Sisben" label="Sisbén" value={form.Sisben}
-                    options={sisbenes} permitirNuevo={false} placeholder="Seleccione..." onChange={onChange} />
+                    options={sisbenes} onCrear={handleCrearSisben} onChange={onChange} />
             </div>
             {form.Rudea && (
                 <p className="text-sm text-gray-600"><strong>RUEA:</strong> {form.Rudea}</p>

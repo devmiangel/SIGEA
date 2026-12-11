@@ -42,6 +42,37 @@ class RegistroTests(APITestCase):
         admin.groups.add(grupo)
         self.client.force_authenticate(user=admin)
 
+    def _autenticar_funcionario(self):
+        funcionario = Usuario.objects.create_user(email="func.test@example.com", password="x")
+        Funcionarios.objects.create(usuario=funcionario)
+        self.client.force_authenticate(user=funcionario)
+
+    def test_registro_funcionario_puede_crear_productor(self):
+        self._autenticar_funcionario()
+        resp = self.client.post(self.url, self._payload(), format="json")
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(resp.data["rol"], "Productores")
+        usuario = Usuario.objects.get(email="nuevo@example.com")
+        self.assertTrue(Productores.objects.filter(usuario=usuario).exists())
+        self.assertTrue(usuario.groups.filter(name="Productores").exists())
+
+    def test_registro_funcionario_no_puede_crear_funcionario(self):
+        self._autenticar_funcionario()
+        resp = self.client.post(self.url, self._payload(rol="Funcionarios"), format="json")
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(resp.data["rol"], "Usuarios")
+        usuario = Usuario.objects.get(email="nuevo@example.com")
+        self.assertFalse(Funcionarios.objects.filter(usuario=usuario).exists())
+
+    def test_registro_usuario_sin_rol_staff_no_puede_crear_productor(self):
+        otro = Usuario.objects.create_user(email="comun.test@example.com", password="x")
+        self.client.force_authenticate(user=otro)
+        resp = self.client.post(self.url, self._payload(), format="json")
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(resp.data["rol"], "Usuarios")
+        usuario = Usuario.objects.get(email="nuevo@example.com")
+        self.assertFalse(Productores.objects.filter(usuario=usuario).exists())
+
     def test_registro_ok_crea_persona_usuario_y_rol(self):
         self._autenticar_admin()
         resp = self.client.post(self.url, self._payload(), format="json")
