@@ -294,15 +294,17 @@ def info_visita_observaciones(request, visita_id):
 @permission_classes([IsAuthenticated])
 def mis_visitas(request):
     funcionario = getattr(request.user, 'funcionarios', None)
-    if not funcionario:
-        return Response({'error': 'El usuario autenticado no es un funcionario'}, status=403)
     params = request.query_params
     visitas = (
         Visitas.objects
         .select_related(*VISITAS_RELACIONADAS)
-        .filter(Funcionario=funcionario)
         .exclude(Solicitud__Estado_id=4)
     )
+    if funcionario is not None:
+        visitas = visitas.filter(Funcionario=funcionario)
+    else:
+        # Productores/usuarios: las visitas de sus propias solicitudes.
+        visitas = visitas.filter(Solicitud__Usuario=request.user)
     visitas = filtrar_rango_fechas(visitas, params)
     # Buscador del historial de visitas (productor, documento, UP, predio, tipo...).
     visitas = filtrar_texto(

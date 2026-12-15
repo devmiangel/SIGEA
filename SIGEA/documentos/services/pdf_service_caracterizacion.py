@@ -428,6 +428,10 @@ def generar_caracterizacion(salida, datos=None):
             return sum(r.get('Cantidad') or 0 for r in razas)
         return (a or {}).get('CantidadTotal') or ''
 
+    def total_num(a):
+        total = total_de(a)
+        return total if isinstance(total, (int, float)) else 0
+
     def detalles_de(a):
         if not a:
             return {}
@@ -471,9 +475,26 @@ def generar_caracterizacion(salida, datos=None):
     # EQUINOS, CONEJOS/CURIES, OVINOS, CAPRINOS
     for grupo, etiqueta in [("EQUINOS", "EQUINOS"), ("Conejos", "CONEJOS/CURIES"), ("OVINOS", "OVINOS"), ("CAPRINOS", "CAPRINOS")]:
         if grupo == "Conejos":
-            a = _animal(datos, 'Conejos') or _animal(datos, 'Curies')
-        else:
-            a = _animal(datos, grupo)
+            # La fila agrupa conejos y curies: si existen ambos se combinan
+            # (cantidad total, razas y propósitos) en lugar de mostrar solo uno.
+            registros = [x for x in (_animal(datos, 'Conejos'), _animal(datos, 'Curies')) if x]
+            if registros:
+                cantidad = str(sum(total_num(x) for x in registros))
+                razas = ', '.join(dict.fromkeys(
+                    r.get('Raza', '')
+                    for x in registros for r in (x.get('Razas') or [])
+                    if r.get('Raza')
+                ))
+                proposito = ' / '.join(dict.fromkeys(
+                    p for x in registros for p in [detalles_de(x).get('Proposito', '')] if p
+                ))
+            else:
+                cantidad, razas, proposito = '', '', ''
+            y = pecuario_wide(y, etiqueta, "Cantidad:", cantidad)
+            y = pecuario_wide(y, "", "Raza:", razas)
+            y = pecuario_wide(y, "", "Propósito:", proposito)
+            continue
+        a = _animal(datos, grupo)
         d = detalles_de(a)
         y = pecuario_wide(y, etiqueta, "Cantidad:", str(total_de(a)))
         y = pecuario_wide(y, "", "Raza:", razas_nombres(a))

@@ -90,7 +90,7 @@ class Command(BaseCommand):
         ])
 
         self.seed_maestro(GrupoAnimal, 'GrupoAnimal', [
-            'Bovinos', 'Porcinos', 'Equinos', 'Caprinos', 'Ovinos', 'Aves', 'Peces', 'Abejas'
+            'Bovinos', 'Porcinos', 'Equinos', 'Caprinos', 'Ovinos', 'Conejos', 'Curies', 'Aves', 'Peces', 'Abejas'
         ])
 
         self.seed_maestro(TiposAves, 'TipoAve', [

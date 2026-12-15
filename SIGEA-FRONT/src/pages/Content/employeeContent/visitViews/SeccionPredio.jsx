@@ -18,7 +18,6 @@ const INICIAL = {
 const REQUERIDOS = [
     { nombre: 'NombrePredio', label: 'Nombre del predio' },
     { nombre: 'TipoTenencia', label: 'Tipo de tenencia' },
-    { nombre: 'Direccion', label: 'Dirección' },
 ]
 
 const normalizarNumero = (valor, decimales) => {
