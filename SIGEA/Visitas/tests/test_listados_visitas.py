@@ -167,6 +167,19 @@ class MisVisitasTests(_BaseListados):
         self.assertEqual(self._ids(estado='realizadas', search='Caracterización'), [self.r2.id, self.r1.id])
         self.assertEqual(self._ids(estado='realizadas', search='no-existe-xyz'), [])
 
-    def test_no_funcionario_da_403(self):
+    def test_productor_ve_solo_visitas_de_sus_solicitudes(self):
+        # Una visita de una solicitud de otro usuario no debe aparecerle.
+        otra_solicitud = Solicitudes.objects.create(
+            UP=None, MotivoSolicitud=self.motivo, Observacion='x', Direccion='y',
+            Estado=self.estado, Usuario=self.user_admin,
+        )
+        Visitas.objects.create(
+            Solicitud=otra_solicitud, Funcionario=self.funcionario,
+            TipoVisita=self.tipo_caract, FechaYHoraVisita='2026-09-10T10:00:00Z', estado=True,
+        )
         self.client.force_authenticate(self.user_prod)
-        self.assertEqual(self.client.get(URL_MIS_VISITAS).status_code, 403)
+        resp = self.client.get(URL_MIS_VISITAS, {'estado': 'realizadas'})
+        self.assertEqual(resp.status_code, 200)
+        ids = [v['id'] for v in _datos(resp)]
+        # Solo sus propias visitas realizadas (ajena también es de su solicitud).
+        self.assertEqual(set(ids), {self.r1.id, self.r2.id})

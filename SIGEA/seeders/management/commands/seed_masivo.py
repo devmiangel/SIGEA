@@ -320,7 +320,7 @@ class Command(BaseCommand):
             )
         catalogs['productos'] = list(ProductosUPs.objects.all())
 
-        grupos = ['Bovinos', 'Porcinos', 'Equinos', 'Caprinos', 'Ovinos', 'Aves', 'Peces', 'Abejas']
+        grupos = ['Bovinos', 'Porcinos', 'Equinos', 'Caprinos', 'Ovinos', 'Conejos', 'Curies', 'Aves', 'Peces', 'Abejas']
         catalogs['grupos'] = [GrupoAnimal.objects.get_or_create(GrupoAnimal=g)[0] for g in grupos]
         razas = {
             'Bovinos': ['Holstein', 'Angus', 'Brahman', 'Normando'],
@@ -328,6 +328,8 @@ class Command(BaseCommand):
             'Equinos': ['Criollo', 'Paso Fino'],
             'Caprinos': ['Nubiana', 'Saanen'],
             'Ovinos': ['Katahdin', 'Dorper'],
+            'Conejos': ['Nueva Zelanda', 'Californiano', 'Chinchilla'],
+            'Curies': ['Peruano', 'Andino', 'Inti'],
             'Aves': ['Gallina ponedora', 'Pollo de engorde'],
             'Peces': ['Tilapia', 'Trucha'],
             'Abejas': ['Apis mellifera'],
