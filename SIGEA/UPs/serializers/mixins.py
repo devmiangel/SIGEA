@@ -1,3 +1,6 @@
+from rest_framework import serializers
+
+
 def _normalizar_vacios(value):
     """Convierte recursivamente las cadenas vacias en None.
 
@@ -18,6 +21,33 @@ def _normalizar_vacios(value):
 class PermitirVaciosMixin:
     def to_internal_value(self, data):
         return super().to_internal_value(_normalizar_vacios(data))
+
+
+class TextoM2M(serializers.CharField):
+    """Expone una relacion M2M de catalogo como texto.
+
+    Al leer devuelve el primer valor del catalogo (o None si esta vacia) y al
+    escribir acepta texto libre; el update() crea/vincula el valor en el catalogo.
+    """
+
+    def __init__(self, **kwargs):
+        kwargs.setdefault('required', False)
+        kwargs.setdefault('allow_null', True)
+        kwargs.setdefault('allow_blank', True)
+        kwargs.setdefault('max_length', 255)
+        super().__init__(**kwargs)
+
+    def to_representation(self, value):
+        if hasattr(value, 'first'):
+            obj = value.first()
+            return str(obj) if obj is not None else None
+        return value
+
+    def to_internal_value(self, data):
+        # Compatibilidad con el frontend anterior que enviaba booleanos.
+        if isinstance(data, bool):
+            data = 'Sí' if data else ''
+        return super().to_internal_value(data)
 
 
 def get_o_crear(model, defaults=None, **kwargs):

@@ -1,6 +1,9 @@
 from rest_framework import serializers
 
-from ..models import Sectores, Veredas, TiposTenencias, Seguros, TiposRegistrosICA
+from ..models import (
+    Sectores, Veredas, TiposTenencias, Seguros, TiposRegistrosICA,
+    AccesosCredito, UsosSuelo,
+)
 
 class SectoresSerializer(serializers.ModelSerializer):
     class Meta:
@@ -25,4 +28,14 @@ class SegurosSerializer(serializers.ModelSerializer):
 class TiposRegistrosICASerializer(serializers.ModelSerializer):
     class Meta:
         model = TiposRegistrosICA
+        fields = '__all__'
+
+class AccesosCreditoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AccesosCredito
+        fields = '__all__'
+
+class UsosSueloSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UsosSuelo
         fields = '__all__'

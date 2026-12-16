@@ -1,7 +1,26 @@
 from rest_framework import serializers
 
 from ..models import UP
-from .mixins import PermitirVaciosMixin, get_o_crear
+from .mixins import PermitirVaciosMixin, get_o_crear, TextoM2M
+
+
+def _aplicar_texto_m2m(predio, campo, valor):
+    """Guarda el texto recibido en el catalogo M2M (lo crea si no existe)."""
+    from Predios.models import AccesosCredito, UsosSuelo
+
+    if campo == 'AccesoCredito':
+        modelo, campo_catalogo = AccesosCredito, 'AccesoCredito'
+    else:
+        modelo, campo_catalogo = UsosSuelo, 'UsoSuelo'
+
+    relacion = getattr(predio, campo)
+    texto = (valor or '').strip()
+    if texto:
+        obj = get_o_crear(modelo, **{campo_catalogo: texto})
+        relacion.set([obj])
+    else:
+        relacion.clear()
+
 
 class InfoPredioCaracterizacionSerializer(PermitirVaciosMixin, serializers.ModelSerializer):
     
@@ -10,8 +29,8 @@ class InfoPredioCaracterizacionSerializer(PermitirVaciosMixin, serializers.Model
     RegistroICA = serializers.CharField(required=False, allow_null=True)
     
     Seguro = serializers.CharField(required=False, allow_null=True)
-    AccesoCredito = serializers.BooleanField(source='Predio.AccesoCredito', required=False, allow_null=True)
-    UsoSuelo = serializers.BooleanField(source='Predio.UsoSuelo', required=False, allow_null=True)
+    AccesoCredito = TextoM2M(source='Predio.AccesoCredito')
+    UsoSuelo = TextoM2M(source='Predio.UsoSuelo')
     Latitud = serializers.DecimalField(max_digits=11, decimal_places=8, source='Predio.Latitud', required=False, allow_null=True)
     Longitud = serializers.DecimalField(max_digits=11, decimal_places=8, source='Predio.Longitud', required=False, allow_null=True)
     Direccion = serializers.CharField(source='Predio.Direccion', required=False, allow_null=True, max_length=255)
@@ -88,8 +107,9 @@ class InfoPredioCaracterizacionSerializer(PermitirVaciosMixin, serializers.Model
             
             # Actualizar datos básicos del Predio
             for attr, value in predio_data.items():
-                if attr in ('AccesoCredito', 'UsoSuelo') and value is None:
-                    value = False
+                if attr in ('AccesoCredito', 'UsoSuelo'):
+                    _aplicar_texto_m2m(predio, attr, value)
+                    continue
                 setattr(predio, attr, value)
             
             # Actualizar Seguro (se crea si no existe)

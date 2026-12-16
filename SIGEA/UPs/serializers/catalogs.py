@@ -10,6 +10,8 @@ from ..models import (
     ArchivosUP,
     DetalleUP,
     ProductosUPs,
+    Asociatividades,
+    FuentesAgua,
     ProduccionUPAgricola,
     ProduccionUPAgroindustrial,
     GrupoAnimal,
@@ -44,6 +46,16 @@ class ActividadUPSerializer(serializers.ModelSerializer):
 class UnidadesSerializer(serializers.ModelSerializer):
     class Meta:
         model = Unidades
+        fields = '__all__'
+
+class AsociatividadesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Asociatividades
+        fields = '__all__'
+
+class FuentesAguaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FuentesAgua
         fields = '__all__'
 
 class ArchivosUPSerializer(serializers.ModelSerializer):

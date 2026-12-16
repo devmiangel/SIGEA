@@ -1,7 +1,13 @@
 from django.contrib import admin
-from .models import Sectores, Veredas, TiposTenencias, Seguros, TiposRegistrosICA, Predios
+from .models import (
+    Sectores, Veredas, TiposTenencias, Seguros, TiposRegistrosICA,
+    AccesosCredito, UsosSuelo, Predios,
+)
 
-admin.site.register([Sectores, Veredas, TiposTenencias, Seguros, TiposRegistrosICA])
+admin.site.register([
+    Sectores, Veredas, TiposTenencias, Seguros, TiposRegistrosICA,
+    AccesosCredito, UsosSuelo,
+])
 
 @admin.register(Predios)
 class PrediosAdmin(admin.ModelAdmin):

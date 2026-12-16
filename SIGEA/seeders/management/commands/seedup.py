@@ -1,8 +1,14 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from Usuarios.models import Usuario, Personas, TiposDocumentos, Productores, Funcionarios, Contactos
-from UPs.models import UP, TipoUP, ActividadUP, Unidades, DetalleUP, ProductosUPs
-from Predios.models import Predios, TiposTenencias, Veredas, Sectores, Seguros
+from UPs.models import (
+    UP, TipoUP, ActividadUP, Unidades, DetalleUP, ProductosUPs,
+    Asociatividades, FuentesAgua,
+)
+from Predios.models import (
+    Predios, TiposTenencias, Veredas, Sectores, Seguros,
+    AccesosCredito, UsosSuelo,
+)
 from datetime import date
 
 class Command(BaseCommand):
@@ -94,19 +100,20 @@ class Command(BaseCommand):
 
         # 5. Predio
         tenencia = TiposTenencias.objects.first()
-        predio, _ = Predios.objects.get_or_create(
+        predio, predio_creado = Predios.objects.get_or_create(
             NombrePredio='Finca El Recreo',
             defaults={
                 'AreaPredio': 10.5,
                 'TipoTenencia': tenencia,
                 'Sector': sector,
-                'AccesoCredito': True,
-                'UsoSuelo': True,
                 'Latitud': 4.6097,
                 'Longitud': -74.0817,
                 'Direccion': 'Km 5 Vía Principal'
             }
         )
+        if predio_creado:
+            predio.AccesoCredito.set([AccesosCredito.objects.get_or_create(AccesoCredito='Sí')[0]])
+            predio.UsoSuelo.set([UsosSuelo.objects.get_or_create(UsoSuelo='Sí')[0]])
 
         # 6. UP
         tipo_up = TipoUP.objects.get(TipoUP='Agrícola')
@@ -124,19 +131,19 @@ class Command(BaseCommand):
         if created:
             # 7. Detalle UP
             actividad = ActividadUP.objects.first()
-            DetalleUP.objects.create(
+            detalle = DetalleUP.objects.create(
                 UP=up,
                 Actividad=actividad,
                 NumeroEmpleados=3,
-                Asociatividad=True,
                 AreaCultivada=5.0,
                 AreaPastos=4.0,
                 NumeroPotreros=2,
                 NumeroInvernaderos=1,
                 NumeroTanques=2,
                 NumeroReservorios=1,
-                FuentesAgua=True
             )
+            detalle.Asociatividad.set([Asociatividades.objects.get_or_create(Asociatividad='Sí')[0]])
+            detalle.FuentesAgua.set([FuentesAgua.objects.get_or_create(FuenteAgua='Sí')[0]])
             self.stdout.write(f'  - Datos de prueba creados para el usuario ID: {user.id}')
         else:
             self.stdout.write('  - Datos de prueba ya existían.')

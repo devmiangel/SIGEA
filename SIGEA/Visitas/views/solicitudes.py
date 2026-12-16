@@ -105,10 +105,6 @@ def crear_orden_visita(request):
         errores['tipo_visita_id'] = 'El tipo de visita es requerido'
     if not fecha_visita:
         errores['fecha_visita'] = 'La fecha y hora de la visita es requerida'
-    if not direccion or not str(direccion).strip():
-        errores['direccion'] = 'La dirección es requerida'
-    if not observacion or not str(observacion).strip():
-        errores['observacion'] = 'La descripción es requerida'
 
     if errores:
         return Response({'error': 'Complete todos los campos', 'campos': errores}, status=400)
@@ -129,8 +125,8 @@ def crear_orden_visita(request):
     solicitud = Solicitudes.objects.create(
         UP=up,
         MotivoSolicitud_id=motivo_id,
-        Observacion=str(observacion).strip(),
-        Direccion=str(direccion).strip(),
+        Observacion=str(observacion or '').strip(),
+        Direccion=str(direccion or '').strip(),
         Estado_id=2,
         Usuario=usuario,
     )

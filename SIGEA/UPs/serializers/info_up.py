@@ -1,7 +1,26 @@
 from rest_framework import serializers
 
 from ..models import UP
-from .mixins import PermitirVaciosMixin, get_o_crear
+from .mixins import PermitirVaciosMixin, get_o_crear, TextoM2M
+
+
+def _aplicar_texto_m2m(detalle, campo, valor):
+    """Guarda el texto recibido en el catalogo M2M (lo crea si no existe)."""
+    from ..models import Asociatividades, FuentesAgua
+
+    if campo == 'Asociatividad':
+        modelo, campo_catalogo = Asociatividades, 'Asociatividad'
+    else:
+        modelo, campo_catalogo = FuentesAgua, 'FuenteAgua'
+
+    relacion = getattr(detalle, campo)
+    texto = (valor or '').strip()
+    if texto:
+        obj = get_o_crear(modelo, **{campo_catalogo: texto})
+        relacion.set([obj])
+    else:
+        relacion.clear()
+
 
 class InfoUPCaracterizacionSerializer(PermitirVaciosMixin, serializers.ModelSerializer):
     
@@ -9,14 +28,14 @@ class InfoUPCaracterizacionSerializer(PermitirVaciosMixin, serializers.ModelSeri
     ActividadUP = serializers.CharField(required=False, allow_null=True)
     RUEA = serializers.CharField(required=False, allow_null=True, max_length=20)
     NumeroEmpleados = serializers.IntegerField(required=False, allow_null=True, min_value=0)
-    Asociatividad = serializers.BooleanField(required=False, allow_null=True)
+    Asociatividad = TextoM2M()
     AreaCultivada = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, allow_null=True, min_value=0)
     AreaPastos = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, allow_null=True, min_value=0)
     NumeroPotreros = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     NumeroInvernaderos = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     NumeroTanques = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     NumeroReservorios = serializers.IntegerField(required=False, allow_null=True, min_value=0)
-    FuentesAgua = serializers.BooleanField(required=False, allow_null=True)
+    FuentesAgua = TextoM2M()
 
     class Meta:
         model = UP
@@ -50,25 +69,25 @@ class InfoUPCaracterizacionSerializer(PermitirVaciosMixin, serializers.ModelSeri
         if detalle:
             ret['ActividadUP'] = detalle.Actividad.Actividad if detalle.Actividad else None
             ret['NumeroEmpleados'] = detalle.NumeroEmpleados
-            ret['Asociatividad'] = detalle.Asociatividad
+            ret['Asociatividad'] = str(detalle.Asociatividad.first()) if detalle.Asociatividad.exists() else None
             ret['AreaCultivada'] = str(detalle.AreaCultivada) if detalle.AreaCultivada else None
             ret['AreaPastos'] = str(detalle.AreaPastos) if detalle.AreaPastos else None
             ret['NumeroPotreros'] = detalle.NumeroPotreros
             ret['NumeroInvernaderos'] = detalle.NumeroInvernaderos
             ret['NumeroTanques'] = detalle.NumeroTanques
             ret['NumeroReservorios'] = detalle.NumeroReservorios
-            ret['FuentesAgua'] = detalle.FuentesAgua
+            ret['FuentesAgua'] = str(detalle.FuentesAgua.first()) if detalle.FuentesAgua.exists() else None
         else:
             ret['ActividadUP'] = None
             ret['NumeroEmpleados'] = None
-            ret['Asociatividad'] = False
+            ret['Asociatividad'] = None
             ret['AreaCultivada'] = None
             ret['AreaPastos'] = None
             ret['NumeroPotreros'] = None
             ret['NumeroInvernaderos'] = None
             ret['NumeroTanques'] = None
             ret['NumeroReservorios'] = None
-            ret['FuentesAgua'] = False
+            ret['FuentesAgua'] = None
         return ret
 
     def update(self, instance, validated_data):
@@ -106,9 +125,10 @@ class InfoUPCaracterizacionSerializer(PermitirVaciosMixin, serializers.ModelSeri
 
             # Actualizar resto de campos del detalle
             for attr, value in validated_data.items():
+                if attr in ('Asociatividad', 'FuentesAgua'):
+                    _aplicar_texto_m2m(detalle, attr, value)
+                    continue
                 if hasattr(detalle, attr):
-                    if attr in ('Asociatividad', 'FuentesAgua') and value is None:
-                        value = False
                     setattr(detalle, attr, value)
             
             detalle.FechaActualizacion = date.today()

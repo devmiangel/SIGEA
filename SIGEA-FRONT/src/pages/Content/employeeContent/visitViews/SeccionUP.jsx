@@ -1,14 +1,14 @@
 import { useEffect, useState, forwardRef, useCallback, useImperativeHandle } from 'react'
-import { Campo, CampoSelect, CampoSelectDinamico, CampoCheck } from './fields'
+import { Campo, CampoSelect, CampoSelectDinamico } from './fields'
 import {
     getInfoUP, saveInfoUP, getTiposUP, getActividadesUP, crearActividadUP,
 } from '../../../../services/caracterizacionService'
 import { useSeccion } from '../../../../hooks/useSeccion'
 
 const INICIAL = {
-    TipoUP_Nombre: '', ActividadUP: '', RUEA: '', NumeroEmpleados: '', Asociatividad: false,
+    TipoUP_Nombre: '', ActividadUP: '', RUEA: '', NumeroEmpleados: '', Asociatividad: '',
     AreaCultivada: '', AreaPastos: '', NumeroPotreros: '', NumeroInvernaderos: '',
-    NumeroTanques: '', NumeroReservorios: '', FuentesAgua: false,
+    NumeroTanques: '', NumeroReservorios: '', FuentesAgua: '',
 }
 
 const REQUERIDOS = [
@@ -73,9 +73,9 @@ const SeccionUP = forwardRef(({ userId, solicitudId }, ref) => {
                 <Campo name="NumeroReservorios" label="Número de reservorios" type="number" value={form.NumeroReservorios} onChange={onChange} />
             </div>
 
-            <div className="flex gap-6">
-                <CampoCheck name="Asociatividad" label="Asociatividad" checked={form.Asociatividad} onChange={onChange} />
-                <CampoCheck name="FuentesAgua" label="Fuentes de agua" checked={form.FuentesAgua} onChange={onChange} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <Campo name="Asociatividad" label="Asociatividad" value={form.Asociatividad} onChange={onChange} />
+                <Campo name="FuentesAgua" label="Fuentes de agua" value={form.FuentesAgua} onChange={onChange} />
             </div>
         </div>
     )

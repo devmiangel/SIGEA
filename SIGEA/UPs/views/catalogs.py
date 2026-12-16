@@ -15,6 +15,8 @@ from ..models import (
     ArchivosUP,
     DetalleUP,
     ProductosUPs,
+    Asociatividades,
+    FuentesAgua,
     ProduccionUPAgricola,
     ProduccionUPAgroindustrial,
     GrupoAnimal,
@@ -41,6 +43,8 @@ from ..serializers import (
     TipoUPSerializer,
     ActividadUPSerializer,
     UnidadesSerializer,
+    AsociatividadesSerializer,
+    FuentesAguaSerializer,
     ArchivosUPSerializer,
     DetalleUPSerializer,
     ProductosUPsSerializer,
@@ -76,6 +80,30 @@ class ActividadUPViewSet(SigeaModelPermissionMixin, viewsets.ModelViewSet):
 class UnidadesViewSet(SigeaModelPermissionMixin, viewsets.ModelViewSet):
     queryset = Unidades.objects.all()
     serializer_class = UnidadesSerializer
+
+class AsociatividadesViewSet(SigeaModelPermissionMixin, viewsets.ModelViewSet):
+    queryset = Asociatividades.objects.all()
+    serializer_class = AsociatividadesSerializer
+
+    def create(self, request, *args, **kwargs):
+        nombre = (request.data.get('Asociatividad') or '').strip()
+        if nombre:
+            obj = Asociatividades.objects.filter(Asociatividad__iexact=nombre).first()
+            if obj is not None:
+                return Response(self.get_serializer(obj).data, status=200)
+        return super().create(request, *args, **kwargs)
+
+class FuentesAguaViewSet(SigeaModelPermissionMixin, viewsets.ModelViewSet):
+    queryset = FuentesAgua.objects.all()
+    serializer_class = FuentesAguaSerializer
+
+    def create(self, request, *args, **kwargs):
+        nombre = (request.data.get('FuenteAgua') or '').strip()
+        if nombre:
+            obj = FuentesAgua.objects.filter(FuenteAgua__iexact=nombre).first()
+            if obj is not None:
+                return Response(self.get_serializer(obj).data, status=200)
+        return super().create(request, *args, **kwargs)
 
 class ArchivosUPViewSet(SigeaModelPermissionMixin, OwnedQuerysetMixin, viewsets.ModelViewSet):
     owner_lookup = 'UP__Productor__usuario'

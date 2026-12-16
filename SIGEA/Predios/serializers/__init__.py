@@ -4,5 +4,7 @@ from .ubicacion import (
     TiposTenenciasSerializer,
     SegurosSerializer,
     TiposRegistrosICASerializer,
+    AccesosCreditoSerializer,
+    UsosSueloSerializer,
 )
 from .predios import PrediosSerializer

@@ -89,8 +89,8 @@ export default function ResumenDescriptivo({ productor, up }) {
                 <p className="md:col-span-2 text-[10px] text-gray-400">
                     Potreros: {u.NumeroPotreros ?? '—'} · Invernaderos: {u.NumeroInvernaderos ?? '—'} ·
                     Tanques: {u.NumeroTanques ?? '—'} · Reservorios: {u.NumeroReservorios ?? '—'} ·
-                    Asociatividad: {u.Asociatividad ? 'Sí' : 'No'} ·
-                    Fuentes de agua: {u.FuentesAgua ? 'Sí' : 'No'}
+                    Asociatividad: {u.Asociatividad || 'No'} ·
+                    Fuentes de agua: {u.FuentesAgua || 'No'}
                 </p>
             </Bloque>
         </div>

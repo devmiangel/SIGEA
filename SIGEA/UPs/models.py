@@ -26,6 +26,18 @@ class Unidades(models.Model):
     def __str__(self):
         return self.Unidad
 
+class Asociatividades(models.Model):
+    Asociatividad = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.Asociatividad
+
+class FuentesAgua(models.Model):
+    FuenteAgua = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.FuenteAgua
+
 class UP(models.Model):
     Productor = models.ForeignKey(Productores, on_delete=models.CASCADE)
     Predio = models.ForeignKey(Predios, on_delete=models.CASCADE)
@@ -68,14 +80,14 @@ class DetalleUP(models.Model):
     UP = models.ForeignKey(UP, on_delete=models.CASCADE)
     Actividad = models.ForeignKey(ActividadUP, on_delete=models.PROTECT, null=True, blank=True)
     NumeroEmpleados = models.IntegerField(null=True, blank=True)
-    Asociatividad = models.BooleanField(default=False)
+    Asociatividad = models.ManyToManyField(Asociatividades, blank=True)
     AreaCultivada = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     AreaPastos = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     NumeroPotreros = models.IntegerField(null=True, blank=True)
     NumeroInvernaderos = models.IntegerField(null=True, blank=True)
     NumeroTanques = models.IntegerField(null=True, blank=True)
     NumeroReservorios = models.IntegerField(null=True, blank=True)
-    FuentesAgua = models.BooleanField(default=False)
+    FuentesAgua = models.ManyToManyField(FuentesAgua, blank=True)
     FechaActualizacion = models.DateField(blank=True, null=True)
 
 class EventosUP(models.Model):

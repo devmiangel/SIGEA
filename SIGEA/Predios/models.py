@@ -32,11 +32,25 @@ class TiposRegistrosICA(models.Model):
         return self.CodigoICA
 
 
+class AccesosCredito(models.Model):
+    AccesoCredito = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.AccesoCredito
+
+
+class UsosSuelo(models.Model):
+    UsoSuelo = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.UsoSuelo
+
+
 class Predios(models.Model):
     NombrePredio = models.CharField(max_length=255)
     AreaPredio = models.DecimalField(max_digits=10, decimal_places=3, null=True, blank=True)
-    AccesoCredito = models.BooleanField(default=False)
-    UsoSuelo = models.BooleanField(default=False)
+    AccesoCredito = models.ManyToManyField(AccesosCredito, blank=True)
+    UsoSuelo = models.ManyToManyField(UsosSuelo, blank=True)
     Latitud = models.DecimalField(max_digits=11, decimal_places=8, null=True, blank=True)
     Longitud = models.DecimalField(max_digits=11, decimal_places=8, null=True, blank=True)
     Direccion = models.CharField(max_length=255, null=True, blank=True)
