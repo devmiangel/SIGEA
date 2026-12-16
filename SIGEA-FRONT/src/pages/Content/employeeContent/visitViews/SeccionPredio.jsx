@@ -1,5 +1,5 @@
 import { useEffect, useState, forwardRef, useCallback, useImperativeHandle } from 'react'
-import { Campo, CampoSelect, CampoSelectDinamico, CampoCheck } from './fields'
+import { Campo, CampoSelect, CampoSelectDinamico } from './fields'
 import {
     getInfoPredio, saveInfoPredio,
     getTiposTenencias, getSeguros, getVeredas, getSectores, getTiposRegistrosICA,
@@ -11,7 +11,7 @@ import { AGRO_COLORS } from '../../../../utils/agroConstants'
 
 const INICIAL = {
     NombrePredio: '', AreaPredio: '', RegistroICA: '', Seguro: '',
-    AccesoCredito: false, UsoSuelo: false, Latitud: '', Longitud: '',
+    AccesoCredito: '', UsoSuelo: '', Latitud: '', Longitud: '',
     Direccion: '', TipoTenencia: '', Vereda: '', Sector: '',
 }
 
@@ -143,9 +143,9 @@ const SeccionPredio = forwardRef(({ userId, solicitudId }, ref) => {
                 <Campo name="Direccion" label="Dirección" value={form.Direccion} onChange={onChange} />
             </div>
 
-            <div className="flex gap-6">
-                <CampoCheck name="AccesoCredito" label="Acceso a crédito" checked={form.AccesoCredito} onChange={onChange} />
-                <CampoCheck name="UsoSuelo" label="Uso de suelo" checked={form.UsoSuelo} onChange={onChange} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <Campo name="AccesoCredito" label="Acceso a crédito" value={form.AccesoCredito} onChange={onChange} />
+                <Campo name="UsoSuelo" label="Uso de suelo" value={form.UsoSuelo} onChange={onChange} />
             </div>
         </div>
     )

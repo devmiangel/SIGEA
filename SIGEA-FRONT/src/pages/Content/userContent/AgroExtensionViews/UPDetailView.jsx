@@ -153,8 +153,8 @@ export default function UPDetailView() {
                             <Fila etiqueta="Sector" valor={secciones?.predio?.Sector} />
                             <Fila etiqueta="Tipo de tenencia" valor={secciones?.predio?.TipoTenencia} />
                             <Fila etiqueta="Seguro" valor={secciones?.predio?.Seguro} />
-                            <Fila etiqueta="Acceso a crédito" valor={secciones?.predio?.AccesoCredito ? 'Sí' : 'No'} />
-                            <Fila etiqueta="Uso de suelo" valor={secciones?.predio?.UsoSuelo ? 'Sí' : 'No'} />
+                            <Fila etiqueta="Acceso a crédito" valor={secciones?.predio?.AccesoCredito || 'No'} />
+                            <Fila etiqueta="Uso de suelo" valor={secciones?.predio?.UsoSuelo || 'No'} />
                             <Fila etiqueta="Registro ICA" valor={secciones?.predio?.RegistroICA || null} />
                         </Bloque>
 
@@ -163,14 +163,14 @@ export default function UPDetailView() {
                             <Fila etiqueta="Tipo de UP" valor={secciones?.infoUp?.TipoUP_Nombre ?? up?.tipo_up_label} />
                             <Fila etiqueta="Actividad" valor={secciones?.infoUp?.ActividadUP} />
                             <Fila etiqueta="Número de empleados" valor={secciones?.infoUp?.NumeroEmpleados} />
-                            <Fila etiqueta="Asociatividad" valor={secciones?.infoUp?.Asociatividad ? 'Sí' : 'No'} />
+                            <Fila etiqueta="Asociatividad" valor={secciones?.infoUp?.Asociatividad || 'No'} />
                             <Fila etiqueta="Área cultivada" valor={secciones?.infoUp?.AreaCultivada} />
                             <Fila etiqueta="Área en pastos" valor={secciones?.infoUp?.AreaPastos} />
                             <Fila etiqueta="Número de potreros" valor={secciones?.infoUp?.NumeroPotreros} />
                             <Fila etiqueta="Número de invernaderos" valor={secciones?.infoUp?.NumeroInvernaderos} />
                             <Fila etiqueta="Número de tanques" valor={secciones?.infoUp?.NumeroTanques} />
                             <Fila etiqueta="Número de reservorios" valor={secciones?.infoUp?.NumeroReservorios} />
-                            <Fila etiqueta="Fuentes de agua" valor={secciones?.infoUp?.FuentesAgua ? 'Sí' : 'No'} />
+                            <Fila etiqueta="Fuentes de agua" valor={secciones?.infoUp?.FuentesAgua || 'No'} />
                         </Bloque>
 
                         <div className="flex flex-col gap-4">

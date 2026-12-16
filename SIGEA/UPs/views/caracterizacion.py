@@ -103,8 +103,6 @@ def _create_draft_up(productor, funcionario):
     predio = Predios.objects.create(
         NombrePredio=f"Predio {productor.usuario.persona.primer_nombre} {productor.usuario.persona.primer_apellido}",
         AreaPredio=0,
-        AccesoCredito=False,
-        UsoSuelo=False,
         TipoTenencia=tenencia,
     )
 

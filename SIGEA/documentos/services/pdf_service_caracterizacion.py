@@ -330,9 +330,8 @@ def generar_caracterizacion(salida, datos=None):
     y = row(y, 14, [(0.28, "FECHA DE NACIMIENTO:", True, "left"), (0.30, str(personal.get('FechaNacimiento') or ''), False, "left"),
                     (0.14, "EDAD:", True, "left"), (0.28, str(personal['Edad']) if personal.get('Edad') is not None else '', False, "left")])
     nivel = personal.get('NivelEducativo') or ''
-    y = row(y, 26, [(0.28, "NIVEL EDUCATIVO:", True, "left"),
-                    (0.72, con_opciones(nivel, ["Sin Estudio ___   Primaria ___   Secundaria___   Bachiller ___",
-                                                "Técnico ___   Tecnólogo ___   Profesional ___   Posgrado ___"]), False, "left")])
+    y = row(y, 14, [(0.28, "NIVEL EDUCATIVO:", True, "left"),
+                    (0.72, str(nivel), False, "left")])
     y = row(y, 14, [(0.28, "RUEA:", True, "left"), (0.30, personal.get('Rudea') or up.get('RUEA') or '', False, "left"),
                     (0.14, "SISBEN:", True, "left"), (0.28, personal.get('Sisben') or '', False, "left")])
 
@@ -343,14 +342,17 @@ def generar_caracterizacion(salida, datos=None):
     y = row(y, 14, [(0.28, "VEREDA:", True, "left"), (0.72, predio.get('Vereda') or '', False, "left")])
     y = row(y, 14, [(0.28, "SECTOR:", True, "left"), (0.72, predio.get('Sector') or '', False, "left")])
     y = row(y, 14, [(0.28, "NOMBRE DEL PREDIO:", True, "left"), (0.72, predio.get('NombrePredio') or '', False, "left")])
-    ica = ', '.join(predio.get('RegistroICA') or []) if predio.get('RegistroICA') else ''
+    ica_valor = predio.get('RegistroICA') or ''
+    if isinstance(ica_valor, (list, tuple)):
+        ica_valor = ' '.join(str(x) for x in ica_valor if x)
+    ica = str(ica_valor).strip()
     y = row(y, 14, [(0.28, "ÁREA TOTAL:", True, "left"), (0.24, str(predio.get('AreaPredio') or ''), False, "left"),
                     (0.20, "REGISTRO ICA:", True, "left"), (0.28, f"{con_opciones('Si' if ica else 'No', 'Si ___  No___')}  {('Cual: ' + ica) if ica else ''}", False, "left")])
     y = row(y, 14, [(0.28, "TENENCIA DEL PREDIO:", True, "left"),
-                    (0.72, con_opciones(predio.get('TipoTenencia') or '', 'Propio_______   Arrendado ____   Poseedor ______'), False, "left")])
+                    (0.72, predio.get('TipoTenencia') or '', False, "left")])
     y = row(y, 14, [(0.24, "SEGURO:", True, "left"), (0.32, predio.get('Seguro') or '', False, "left"),
-                    (0.24, "ACCESO A CRÉDITOS:", True, "left"), (0.20, _si_no(predio.get('AccesoCredito')), False, "left")])
-    y = row(y, 14, [(0.28, "USO DE SUELO:", True, "left"), (0.72, _si_no(predio.get('UsoSuelo')), False, "left")])
+                    (0.24, "ACCESO A CRÉDITOS:", True, "left"), (0.20, predio.get('AccesoCredito') or 'No', False, "left")])
+    y = row(y, 14, [(0.28, "USO DE SUELO:", True, "left"), (0.72, predio.get('UsoSuelo') or 'No', False, "left")])
 
     y -= 6
 
@@ -362,7 +364,7 @@ def generar_caracterizacion(salida, datos=None):
                     (0.76, con_cual(up.get('ActividadUP') or '', 'Agrícola ________   Pecuario ________   Cual:'), False, "left")])
     y = row(y, 14, [(0.24, "# EMPLEADOS", True, "left"), (0.76, str(up.get('NumeroEmpleados') or ''), False, "left")])
     y = row(y, 14, [(0.24, "CERTIFICACIONES:", True, "left"), (0.76, '', False, "left")])
-    y = row(y, 14, [(0.24, "ASOCIATIVIDAD:", True, "left"), (0.76, _si_no(up.get('Asociatividad')), False, "left")])
+    y = row(y, 14, [(0.24, "ASOCIATIVIDAD:", True, "left"), (0.76, up.get('Asociatividad') or 'No', False, "left")])
     try:
         anio_produccion = str(datos.get('fecha') or '')[:4]
     except Exception:
@@ -373,7 +375,7 @@ def generar_caracterizacion(salida, datos=None):
     y = row(y, 14, [(0.24, "ÁREA CULTIVADA:", True, "left"), (0.76, str(up.get('AreaCultivada') or ''), False, "left")])
     y = row(y, 14, [(0.24, "# DE INVERNADEROS:", True, "left"), (0.76, str(up.get('NumeroInvernaderos') or ''), False, "left")])
     y = row(y, 14, [(0.24, "# TANQUES DE ENFRIAMIENTO:", True, "left"), (0.76, str(up.get('NumeroTanques') or ''), False, "left")])
-    y = row(y, 14, [(0.24, "FUENTE DE AGUA:", True, "left"), (0.36, _si_no(up.get('FuentesAgua')), False, "left"),
+    y = row(y, 14, [(0.24, "FUENTE DE AGUA:", True, "left"), (0.36, up.get('FuentesAgua') or 'No', False, "left"),
                     (0.16, "# RESERVORIOS:", True, "left"), (0.24, str(up.get('NumeroReservorios') or ''), False, "left")])
 
     y -= 6

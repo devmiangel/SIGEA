@@ -2,6 +2,8 @@ from .catalogs import (
     TipoUPSerializer,
     ActividadUPSerializer,
     UnidadesSerializer,
+    AsociatividadesSerializer,
+    FuentesAguaSerializer,
     ArchivosUPSerializer,
     DetalleUPSerializer,
     ProductosUPsSerializer,

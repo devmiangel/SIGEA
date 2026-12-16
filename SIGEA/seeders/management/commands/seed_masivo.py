@@ -27,20 +27,24 @@ from Inventario.models import (
     Vehiculos,
 )
 from Predios.models import (
+    AccesosCredito,
     Predios,
     Sectores,
     Seguros,
     TiposRegistrosICA,
     TiposTenencias,
+    UsosSuelo,
     Veredas,
 )
 from UPs.models import (
     ActividadUP,
     Animales,
     AnimalesUps,
+    Asociatividades,
     DetalleUP,
     EstadosUP,
     EventosUP,
+    FuentesAgua,
     GrupoAnimal,
     ProduccionUPAgricola,
     ProduccionUPAgroindustrial,
@@ -546,8 +550,6 @@ class Command(BaseCommand):
             predios.append(Predios(
                 NombrePredio=f'Finca {self.rnd.choice(VEREDAS)} {i + 1}',
                 AreaPredio=Decimal(str(round(self.rnd.uniform(0.5, 120), 3))),
-                AccesoCredito=self.rnd.random() < 0.55,
-                UsoSuelo=self.rnd.random() < 0.75,
                 Latitud=Decimal(str(round(self.rnd.uniform(3.8, 5.8), 8))),
                 Longitud=Decimal(str(round(self.rnd.uniform(-75.8, -73.4), 8))),
                 Direccion=f'Vereda {self.rnd.choice(VEREDAS)} km {self.rnd.randint(1, 30)}',
@@ -557,6 +559,20 @@ class Command(BaseCommand):
                 Estado=True,
             ))
         _bulk(Predios, predios, batch=500)
+
+        # Acceso a credito y uso del suelo ahora son catalogos M2M.
+        acceso_si, _ = AccesosCredito.objects.get_or_create(AccesoCredito='Sí')
+        uso_si, _ = UsosSuelo.objects.get_or_create(UsoSuelo='Sí')
+        through_acceso = Predios.AccesoCredito.through
+        through_uso = Predios.UsoSuelo.through
+        _bulk(through_acceso, [
+            through_acceso(predios=p, accesoscredito=acceso_si)
+            for p in predios if self.rnd.random() < 0.55
+        ], batch=500)
+        _bulk(through_uso, [
+            through_uso(predios=p, usossuelo=uso_si)
+            for p in predios if self.rnd.random() < 0.75
+        ], batch=500)
 
         estados_up = catalogs['estados_up']
         aceptada = next(e for e in estados_up if e.Estado == 'Aceptada')
@@ -590,22 +606,34 @@ class Command(BaseCommand):
 
         productor_up = {up.Productor_id: up for up in ups}
 
-        _bulk(DetalleUP, [
+        detalles = _bulk(DetalleUP, [
             DetalleUP(
                 UP=up,
                 Actividad=self.rnd.choice(catalogs['actividades']),
                 NumeroEmpleados=self.rnd.randint(1, 12),
-                Asociatividad=self.rnd.random() < 0.4,
                 AreaCultivada=Decimal(str(round(self.rnd.uniform(0.2, 50), 2))),
                 AreaPastos=Decimal(str(round(self.rnd.uniform(0, 40), 2))),
                 NumeroPotreros=self.rnd.randint(0, 18),
                 NumeroInvernaderos=self.rnd.randint(0, 5),
                 NumeroTanques=self.rnd.randint(0, 4),
                 NumeroReservorios=self.rnd.randint(0, 3),
-                FuentesAgua=self.rnd.random() < 0.7,
                 FechaActualizacion=up.FechaActualizacion,
             )
             for up in ups
+        ], batch=500)
+
+        # Asociatividad y fuentes de agua ahora son catalogos M2M.
+        asociatividad_si, _ = Asociatividades.objects.get_or_create(Asociatividad='Sí')
+        fuente_si, _ = FuentesAgua.objects.get_or_create(FuenteAgua='Sí')
+        through_asociatividad = DetalleUP.Asociatividad.through
+        through_fuentes = DetalleUP.FuentesAgua.through
+        _bulk(through_asociatividad, [
+            through_asociatividad(detalleup=d, asociatividades=asociatividad_si)
+            for d in detalles if self.rnd.random() < 0.4
+        ], batch=500)
+        _bulk(through_fuentes, [
+            through_fuentes(detalleup=d, fuentesagua=fuente_si)
+            for d in detalles if self.rnd.random() < 0.7
         ], batch=500)
 
         productos = catalogs['productos']

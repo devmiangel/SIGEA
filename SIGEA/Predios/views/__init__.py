@@ -4,5 +4,7 @@ from .ubicacion import (
     TiposTenenciasViewSet,
     SegurosViewSet,
     TiposRegistrosICAViewSet,
+    AccesosCreditoViewSet,
+    UsosSueloViewSet,
 )
 from .predios import PrediosViewSet

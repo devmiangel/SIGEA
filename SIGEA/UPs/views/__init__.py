@@ -2,6 +2,8 @@ from .catalogs import (
     TipoUPViewSet,
     ActividadUPViewSet,
     UnidadesViewSet,
+    AsociatividadesViewSet,
+    FuentesAguaViewSet,
     ArchivosUPViewSet,
     DetalleUPViewSet,
     ProductosUPsViewSet,

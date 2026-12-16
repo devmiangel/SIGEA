@@ -150,14 +150,6 @@ export default function GestionContentEmployee() {
             Swal.fire({ icon: 'warning', title: 'Indica la fecha y hora de la visita', confirmButtonColor: AGRO_COLORS.primary })
             return
         }
-        if (!direccion.trim()) {
-            Swal.fire({ icon: 'warning', title: 'La dirección es requerida', confirmButtonColor: AGRO_COLORS.primary })
-            return
-        }
-        if (!observacion.trim()) {
-            Swal.fire({ icon: 'warning', title: 'La descripción es requerida', confirmButtonColor: AGRO_COLORS.primary })
-            return
-        }
 
         setEnviando(true)
         try {
@@ -462,13 +454,13 @@ export default function GestionContentEmployee() {
                             <input type="text" value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} className={INPUT_CLASE} placeholder="Ej. Finca El Recreo, Vereda Central" />
                         </Campo>
 
-                        <Campo label="Dirección" required>
+                        <Campo label="Dirección">
                             <input type="text" value={direccion} onChange={(e) => setDireccion(e.target.value)} className={INPUT_CLASE} placeholder="Dirección de la visita" />
                         </Campo>
 
                         <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-3">
                             <label className={LABEL_CLASE}>
-                                Descripción <span className="text-red-500">*</span>
+                                Descripción
                             </label>
                             <textarea value={observacion} onChange={(e) => setObservacion(e.target.value)} className={`${INPUT_CLASE} min-h-22.5 resize-y`} placeholder="Describe el motivo de la visita" />
                         </div>
